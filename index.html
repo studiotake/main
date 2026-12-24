@@ -37,7 +37,26 @@
       transform: translateY(0);
     }
   }
+  
+.heart {
+  font-size: 40px;
+  color: #D9A6A6;
+  animation: floating 3s ease-in-out infinite;
+}
 
+@keyframes floating {
+  0% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-15px);
+  }
+
+  100% {
+    transform: translateY(0);
+  }
+}
 </style>
   </style>
 </head>
@@ -53,7 +72,7 @@
 
   <p>Three years of happiness</p>
 
-  <p>♡</p>
+  <p class="heart">♡</p>
 
   <p>2023 — 2026</p>
 
