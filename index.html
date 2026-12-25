@@ -6,7 +6,7 @@
   <title>3rd Anniversary</title>
 
   <style>
-    /* 画面全体を固定して、タップやスワイプで動かないようにする */
+    /* 画面全体を固定 */
     html, body {
       margin: 0;
       padding: 0;
@@ -51,7 +51,6 @@
       margin: 12px 0;
     }
 
-    /* 最初のフェードインのみ（以降は動かない） */
     @keyframes fadeIn {
       from {
         opacity: 0;
@@ -69,14 +68,15 @@
       color: #D9A6A6;
       margin: 24px 0;
       animation: floating 3s ease-in-out infinite;
-      pointer-events: auto;
+      pointer-events: auto; /* ここが重要 */
       cursor: grab;
-      touch-action: none;
+      touch-action: none; /* ドラッグ中の画面スクロール防止 */
       position: relative;
-      z-index: 10;
+      z-index: 10; /* 風船や文字より前面に出す */
+      transition: transform 0.1s ease-out;
     }
 
-    /* 掴んでいる間はアニメーションを止める */
+    /* 掴んでいる間はアニメーションを止めて少し拡大 */
     .heart.dragging {
       animation: none;
       cursor: grabbing;
@@ -89,4 +89,166 @@
       100% { transform: translateY(0); }
     }
 
-    /* 額縁風の風船フレーム（背面
+    /* 額縁風の風船フレーム（背面固定） */
+    #balloon-frame {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .frame-balloon {
+      position: absolute;
+      border-radius: 50% 50% 50% 50% / 45% 45% 55% 55%;
+      opacity: 0.85;
+      box-shadow:
+        inset -6px -8px 12px rgba(0, 0, 0, 0.08),
+        inset 6px 8px 10px rgba(255, 255, 255, 0.65),
+        0 4px 10px rgba(90, 70, 65, 0.08);
+      transform: translate(-50%, -50%);
+      animation: frame-float 3.5s ease-in-out infinite alternate;
+    }
+
+    .frame-balloon::before {
+      content: "";
+      position: absolute;
+      bottom: -4px;
+      left: 50%;
+      transform: translateX(-50%);
+      border-left: 4px solid transparent;
+      border-right: 4px solid transparent;
+      border-bottom: 6px solid rgba(150, 130, 125, 0.35);
+    }
+
+    @keyframes frame-float {
+      from { margin-top: -3px; }
+      to { margin-top: 3px; }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- 風船フレーム -->
+  <div id="balloon-frame"></div>
+
+  <!-- メインの文字コンテンツ -->
+  <div class="content">
+    <p>OUR SPECIAL DAY</p>
+
+    <h1>
+      Happy 3rd<br>
+      Anniversary
+    </h1>
+
+    <p>Three years of happiness ...</p>
+
+    <p class="heart" id="draggable-heart">♡</p>
+
+    <p>Since December 28, 2023</p>
+  </div>
+
+  <script>
+    // 風船フレームの生成
+    function createBalloonFrame() {
+      const container = document.getElementById('balloon-frame');
+      container.innerHTML = '';
+
+      const colors = [
+        '#e8b8be', '#e6d5c3', '#f2e8dc',
+        '#d9a1a8', '#eed6d3', '#d8c3b5'
+      ];
+
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      const isMobile = w < 600;
+
+      const baseSize = isMobile ? 46 : 64;
+      const step = isMobile ? 34 : 48;
+      const edgeOffset = isMobile ? 8 : 14;
+
+      function addBalloon(x, y) {
+        const el = document.createElement('div');
+        el.className = 'frame-balloon';
+
+        const scale = 0.8 + Math.random() * 0.45;
+        const bw = baseSize * scale;
+        const bh = bw * 1.18;
+
+        const jx = (Math.random() - 0.5) * 14;
+        const jy = (Math.random() - 0.5) * 14;
+
+        el.style.width = `${bw}px`;
+        el.style.height = `${bh}px`;
+        el.style.left = `${x + jx}px`;
+        el.style.top = `${y + jy}px`;
+        el.style.background = colors[Math.floor(Math.random() * colors.length)];
+        el.style.transform = `translate(-50%, -50%) rotate(${(Math.random() - 0.5) * 28}deg)`;
+        el.style.animationDelay = `${Math.random() * 2}s`;
+        el.style.zIndex = Math.floor(Math.random() * 3);
+
+        container.appendChild(el);
+      }
+
+      for (let x = 0; x <= w; x += step) {
+        addBalloon(x, edgeOffset);
+        addBalloon(x, h - edgeOffset);
+      }
+      for (let y = step; y < h; y += step) {
+        addBalloon(edgeOffset, y);
+        addBalloon(w - edgeOffset, y);
+      }
+    }
+
+    window.addEventListener('load', createBalloonFrame);
+    window.addEventListener('resize', createBalloonFrame);
+
+    // ハートのドラッグ＆ドロップ機能
+    const heart = document.getElementById('draggable-heart');
+    let isDragging = false;
+    let startX = 0;
+    let startY = 0;
+    let currentX = 0;
+    let currentY = 0;
+
+    heart.addEventListener('pointerdown', (e) => {
+      isDragging = true;
+      heart.classList.add('dragging');
+      heart.setPointerCapture(e.pointerId);
+
+      // タップ開始位置と現在の移動量を記録
+      startX = e.clientX - currentX;
+      startY = e.clientY - currentY;
+    });
+
+    heart.addEventListener('pointermove', (e) => {
+      if (!isDragging) return;
+
+      currentX = e.clientX - startX;
+      currentY = e.clientY - startY;
+
+      // ハートを移動（掴んでいる間は少し大きくする）
+      heart.style.transform = `translate(${currentX}px, ${currentY}px) scale(1.15)`;
+    });
+
+    function stopDragging(e) {
+      if (!isDragging) return;
+      isDragging = false;
+      heart.classList.remove('dragging');
+      if (e.pointerId) {
+        heart.releasePointerCapture(e.pointerId);
+      }
+
+      // 指を離した時の挙動：
+      // そのまま置いた場所で止めたい場合は下の行をそのままに。
+      // 元の位置にフワッと戻したい場合は currentX = 0; currentY = 0; に変更してください。
+      heart.style.transform = `translate(${currentX}px, ${currentY}px) scale(1)`;
+    }
+
+    heart.addEventListener('pointerup', stopDragging);
+    heart.addEventListener('pointercancel', stopDragging);
+  </script>
+
+</body>
+</html>
