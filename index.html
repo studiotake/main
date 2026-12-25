@@ -218,15 +218,15 @@
       heart.setPointerCapture(e.pointerId);
 
       // タップ開始位置と現在の移動量を記録
-      startX = e.clientX - currentX;
-      startY = e.clientY - currentY;
+      startX = 0;
+      startY = 0;
     });
 
     heart.addEventListener('pointermove', (e) => {
       if (!isDragging) return;
 
-      currentX = e.clientX - startX;
-      currentY = e.clientY - startY;
+      currentX = 0;
+      currentY = 0;
 
       // ハートを移動（掴んでいる間は少し大きくする）
       heart.style.transform = `translate(${currentX}px, ${currentY}px) scale(1.15)`;
