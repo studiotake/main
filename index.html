@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>3周年記念</title>
+  <title>3rd Anniversary</title>
 
   <style>
-    /* 画面全体を固定して、タップやスワイプで動かないようにする */
+    /* 画面全体を固定 */
     html, body {
       margin: 0;
       padding: 0;
@@ -24,7 +24,7 @@
       user-select: none;
     }
 
-    /* 中央の文字コンテンツを固定配置 */
+    /* 中央の文字コンテンツを固定配置（タップ無効） */
     .content {
       position: relative;
       z-index: 1;
@@ -36,7 +36,6 @@
       flex-direction: column;
       justify-content: center;
       align-items: center;
-      /* タップ反応を無効化 */
       pointer-events: none;
     }
 
@@ -52,7 +51,6 @@
       margin: 12px 0;
     }
 
-    /* 最初のフェードインのみ（以降は動かない） */
     @keyframes fadeIn {
       from {
         opacity: 0;
@@ -64,11 +62,25 @@
       }
     }
 
+    /* ハートだけタップ＆ドラッグを有効化 */
     .heart {
       font-size: 60px;
       color: #D9A6A6;
       margin: 24px 0;
       animation: floating 3s ease-in-out infinite;
+      pointer-events: auto; /* ここが重要 */
+      cursor: grab;
+      touch-action: none; /* ドラッグ中の画面スクロール防止 */
+      position: relative;
+      z-index: 10; /* 風船や文字より前面に出す */
+      transition: transform 0.1s ease-out;
+    }
+
+    /* 掴んでいる間はアニメーションを止めて少し拡大 */
+    .heart.dragging {
+      animation: none;
+      cursor: grabbing;
+      opacity: 0.9;
     }
 
     @keyframes floating {
@@ -98,7 +110,6 @@
       animation: frame-float 3.5s ease-in-out infinite alternate;
     }
 
-    /* 風船の結び目 */
     .frame-balloon::before {
       content: "";
       position: absolute;
@@ -133,23 +144,20 @@
 
     <p>Three years of happiness ...</p>
 
-    <p class="heart">♡</p>
+    <p class="heart" id="draggable-heart">♡</p>
 
     <p>Since December 28, 2023</p>
   </div>
 
   <script>
+    // 風船フレームの生成
     function createBalloonFrame() {
       const container = document.getElementById('balloon-frame');
       container.innerHTML = '';
 
       const colors = [
-        '#e8b8be', // くすみピンク
-        '#e6d5c3', // ベージュ
-        '#f2e8dc', // アイボリー
-        '#d9a1a8', // ローズ
-        '#eed6d3', // ペールピンク
-        '#d8c3b5' // グレージュ
+        '#e8b8be', '#e6d5c3', '#f2e8dc',
+        '#d9a1a8', '#eed6d3', '#d8c3b5'
       ];
 
       const w = window.innerWidth;
@@ -183,13 +191,10 @@
         container.appendChild(el);
       }
 
-      // 上辺・下辺
       for (let x = 0; x <= w; x += step) {
         addBalloon(x, edgeOffset);
         addBalloon(x, h - edgeOffset);
       }
-
-      // 左辺・右辺
       for (let y = step; y < h; y += step) {
         addBalloon(edgeOffset, y);
         addBalloon(w - edgeOffset, y);
@@ -198,6 +203,51 @@
 
     window.addEventListener('load', createBalloonFrame);
     window.addEventListener('resize', createBalloonFrame);
+
+    // ハートのドラッグ＆ドロップ機能
+    const heart = document.getElementById('draggable-heart');
+    let isDragging = false;
+    let startX = 0;
+    let startY = 0;
+    let currentX = 0;
+    let currentY = 0;
+
+    heart.addEventListener('pointerdown', (e) => {
+      isDragging = true;
+      heart.classList.add('dragging');
+      heart.setPointerCapture(e.pointerId);
+
+      // タップ開始位置と現在の移動量を記録
+      startX = e.clientX - currentX;
+      startY = e.clientY - currentY;
+    });
+
+    heart.addEventListener('pointermove', (e) => {
+      if (!isDragging) return;
+
+      currentX = e.clientX - startX;
+      currentY = e.clientY - startY;
+
+      // ハートを移動（掴んでいる間は少し大きくする）
+      heart.style.transform = `translate(${currentX}px, ${currentY}px) scale(1.15)`;
+    });
+
+    function stopDragging(e) {
+      if (!isDragging) return;
+      isDragging = false;
+      heart.classList.remove('dragging');
+      if (e.pointerId) {
+        heart.releasePointerCapture(e.pointerId);
+      }
+
+      // 指を離した時の挙動：
+      // そのまま置いた場所で止めたい場合は下の行をそのままに。
+      // 元の位置にフワッと戻したい場合は currentX = 0; currentY = 0; に変更してください。
+      heart.style.transform = `translate(${currentX}px, ${currentY}px) scale(1)`;
+    }
+
+    heart.addEventListener('pointerup', stopDragging);
+    heart.addEventListener('pointercancel', stopDragging);
   </script>
 
 </body>
