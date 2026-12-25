@@ -5,75 +5,192 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>3rd Anniversary</title>
 
-<style>
-  body {
-    background-color: #F5F0E9;
-    color: #55483F;
-    text-align: center;
-    font-family: sans-serif;
-  }
-
-  h1 {
-    font-size: 48px;
-    margin-top: 180px;
-    animation: fadeIn 2s ease;
-  }
-
-  p {
-    font-size: 16px;
-    color: #8C7970;
-  }
-
-  /* アニメーションの設定 */
-  @keyframes fadeIn {
-    from {
-      opacity: 0;
-      transform: translateY(20px);
+  <style>
+    body {
+      background-color: #F5F0E9;
+      color: #55483F;
+      text-align: center;
+      font-family: sans-serif;
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
     }
 
-    to {
-      opacity: 1;
-      transform: translateY(0);
+    /* 中央の文字コンテンツを風船より前面に表示し、余白を確保 */
+    .content {
+      position: relative;
+      z-index: 1;
+      padding: 60px 24px 60px;
+      box-sizing: border-box;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
     }
-  }
- 
-.heart {
-  font-size: 60px;
-  color: #D9A6A6;
-  animation: floating 3s ease-in-out infinite;
-}
 
-@keyframes floating {
-  0% {
-    transform: translateY(0);
-  }
+    h1 {
+      font-size: 48px;
+      margin: 40px 0 16px;
+      animation: fadeIn 2s ease;
+    }
 
-  50% {
-    transform: translateY(-15px);
-  }
+    p {
+      font-size: 16px;
+      color: #8C7970;
+      margin: 12px 0;
+    }
 
-  100% {
-    transform: translateY(0);
-  }
-}
-</style>
+    /* アニメーションの設定 */
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .heart {
+      font-size: 60px;
+      color: #D9A6A6;
+      margin: 24px 0;
+      animation: floating 3s ease-in-out infinite;
+    }
+
+    @keyframes floating {
+      0% { transform: translateY(0); }
+      50% { transform: translateY(-15px); }
+      100% { transform: translateY(0); }
+    }
+
+    /* 額縁風の風船フレーム（背面固定） */
+    #balloon-frame {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .frame-balloon {
+      position: absolute;
+      border-radius: 50% 50% 50% 50% / 45% 45% 55% 55%;
+      opacity: 0.85;
+      box-shadow:
+        inset -6px -8px 12px rgba(0, 0, 0, 0.08),
+        inset 6px 8px 10px rgba(255, 255, 255, 0.65),
+        0 4px 10px rgba(90, 70, 65, 0.08);
+      transform: translate(-50%, -50%);
+      animation: frame-float 3.5s ease-in-out infinite alternate;
+    }
+
+    /* 風船の結び目 */
+    .frame-balloon::before {
+      content: "";
+      position: absolute;
+      bottom: -4px;
+      left: 50%;
+      transform: translateX(-50%);
+      border-left: 4px solid transparent;
+      border-right: 4px solid transparent;
+      border-bottom: 6px solid rgba(150, 130, 125, 0.35);
+    }
+
+    @keyframes frame-float {
+      from { margin-top: -3px; }
+      to { margin-top: 3px; }
+    }
   </style>
 </head>
 
 <body>
 
-  <p>OUR SPECIAL DAY</p>
+  <!-- 風船フレーム -->
+  <div id="balloon-frame"></div>
 
-  <h1>
-    Happy 3rd<br>
-    Anniversary
-  </h1>
+  <!-- メインの文字コンテンツ -->
+  <div class="content">
+    <p>OUR SPECIAL DAY</p>
 
-  <p>Three years of happiness ...</p>
+    <h1>
+      Happy 3rd<br>
+      Anniversary
+    </h1>
 
-  <p class="heart">♡</p>
+    <p>Three years of happiness ...</p>
 
-  <p>Since December 28, 2023</p>
+    <p class="heart">♡</p>
+
+    <p>Since December 28, 2023</p>
+  </div>
+
+  <script>
+    function createBalloonFrame() {
+      const container = document.getElementById('balloon-frame');
+      container.innerHTML = '';
+
+      // ページ配色に合わせた、くすみカラーパレット
+      const colors = [
+        '#e8b8be', // くすみピンク
+        '#e6d5c3', // ベージュ
+        '#f2e8dc', // アイボリー
+        '#d9a1a8', // ローズ
+        '#eed6d3', // ペールピンク
+        '#d8c3b5' // グレージュ
+      ];
+
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      const isMobile = w < 600;
+
+      // 画面サイズに応じたサイズと間隔
+      const baseSize = isMobile ? 46 : 64;
+      const step = isMobile ? 34 : 48;
+      const edgeOffset = isMobile ? 8 : 14;
+
+      function addBalloon(x, y) {
+        const el = document.createElement('div');
+        el.className = 'frame-balloon';
+
+        const scale = 0.8 + Math.random() * 0.45;
+        const bw = baseSize * scale;
+        const bh = bw * 1.18;
+
+        const jx = (Math.random() - 0.5) * 14;
+        const jy = (Math.random() - 0.5) * 14;
+
+        el.style.width = `${bw}px`;
+        el.style.height = `${bh}px`;
+        el.style.left = `${x + jx}px`;
+        el.style.top = `${y + jy}px`;
+        el.style.background = colors[Math.floor(Math.random() * colors.length)];
+        el.style.transform = `translate(-50%, -50%) rotate(${(Math.random() - 0.5) * 28}deg)`;
+        el.style.animationDelay = `${Math.random() * 2}s`;
+        el.style.zIndex = Math.floor(Math.random() * 3);
+
+        container.appendChild(el);
+      }
+
+      // 上辺・下辺
+      for (let x = 0; x <= w; x += step) {
+        addBalloon(x, edgeOffset);
+        addBalloon(x, h - edgeOffset);
+      }
+
+      // 左辺・右辺
+      for (let y = step; y < h; y += step) {
+        addBalloon(edgeOffset, y);
+        addBalloon(w - edgeOffset, y);
+      }
+    }
+
+    window.addEventListener('load', createBalloonFrame);
+    window.addEventListener('resize', createBalloonFrame);
+  </script>
 
 </body>
 </html>
